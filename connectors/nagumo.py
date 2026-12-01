@@ -379,4 +379,7 @@ class NagumoConnector(Connector):
         )
 
         result.store_evidence = evidence
+        result.session_associated = self.selected == store.code
+        from core.category_discovery import children
+        result.discovered_categories = children(data, category_id)
         return result

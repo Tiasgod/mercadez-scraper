@@ -1,4 +1,6 @@
 from contextlib import contextmanager
+from collections import defaultdict
+import json
 from sqlalchemy import text, select
 from connectors.base import AccessDenied, InvalidSource, TemporaryFailure
 from core import checkpoint, circuit_breaker
@@ -58,6 +60,16 @@ def _run(engine, connector, source, stores, categories, cycle, budget, resume_on
     # Give untouched categories priority over retries, retaining filial grouping.
     plan.sort(key=lambda pair: 0 if existing.get((pair[0].code,pair[1]), {}).get('status','PENDING') == 'PENDING' else 1)
     success = True
+    counters = defaultdict(lambda: dict(pages=0, products=0, written=0, unchanged=0, price_changes=0, conflicts=0))
+    remaining = defaultdict(int)
+    for st, cat in plan:
+        if existing[(st.code, cat)]['status'] not in TERMINAL:
+            remaining[st.code] += 1
+    def summary(code):
+        with engine.connect() as conn:
+            from sqlalchemy import func
+            status = dict(conn.execute(select(tasks.c.status, func.count()).where(tasks.c.source==source,tasks.c.cycle==cycle,tasks.c.store==code).group_by(tasks.c.status)).all())
+        print('[RELATORIO FILIAL] '+json.dumps(dict(store=code, tasks=status, execution=counters[code]), ensure_ascii=False), flush=True)
     for store, category in plan:
         if budget.expired():
             print('[PARCIAL] Orcamento encerrado; tarefas pendentes preservadas',flush=True)
@@ -74,6 +86,7 @@ def _run(engine, connector, source, stores, categories, cycle, budget, resume_on
                 if budget.expired():
                     with engine.begin() as conn:
                         checkpoint.save(conn,key,cursor,'PAUSED',pages,'Orcamento de tempo')
+                    summary(store.code)
                     return False
                 if cursor in seen or pages>=10000:
                     raise InvalidSource('Paginacao circular ou limite local')
@@ -87,22 +100,43 @@ def _run(engine, connector, source, stores, categories, cycle, budget, resume_on
                     raise InvalidSource('Filial divergente')
                 if page.next_cursor is not None and (page.next_cursor in seen or not page.products):
                     raise InvalidSource('Paginacao invalida')
+                discovered = []
                 with engine.begin() as conn:
-                    stats = persist_page(conn,source,store.code,page.products,evidence=page.store_evidence)
+                    stats = persist_page(conn,source,store.code,page.products,evidence=page.store_evidence, session_associated=page.session_associated)
                     checkpoint.save(conn,key,page.next_cursor,'DONE' if page.next_cursor is None else 'RUNNING',pages+1)
+                    if page.discovered_categories and hasattr(connector, 'plan'):
+                        from core.category_discovery import register
+                        mapping = connector.plan['stores'][store.code]['categories']
+                        discovered = register(conn,source,store.code,category,page.discovered_categories,mapping)
+                        for child in discovered:
+                            child_key=dict(source=source,cycle=cycle,store=store.code,category=child['path'])
+                            if (store.code,child['path']) not in existing:
+                                conn.execute(tasks.insert(),dict(**child_key,cursor=None,status='PENDING',pages=0,error=None))
+                for child in discovered:
+                    path=child['path']
+                    connector.plan['stores'][store.code]['categories'][path]=child['category_id']
+                    if (store.code,path) not in existing:
+                        existing[(store.code,path)]=dict(status='PENDING',cursor=None,pages=0)
+                        plan.append((store,path)); remaining[store.code]+=1
+                        print(f'[DESCOBERTA] filial={store.code} categoria={path}',flush=True)
                 pages+=1; cursor=page.next_cursor
+                cnt=counters[store.code]
+                cnt["pages"]+=1; cnt["products"]+=len(page.products)
+                for metric in ("written","unchanged","price_changes","conflicts"): cnt[metric]+=stats[metric]
                 print(f"[OK] filial={store.code} categoria={category} paginas={pages} produtos={len(page.products)} gravados={stats['written']} sem_alteracao={stats['unchanged']} precos_alterados={stats['price_changes']} conflitos={stats['conflicts']} evidencia={bool(page.store_evidence)}",flush=True)
                 if cursor is None: break
         except BudgetExpired as exc:
             with engine.begin() as conn:
                 checkpoint.save(conn,key,cursor,'PAUSED',pages,str(exc))
             print('[PARCIAL] Prazo encerrado; checkpoint preservado', flush=True)
+            summary(store.code)
             return False
         except AccessDenied as exc:
             with engine.begin() as conn:
                 checkpoint.save(conn,key,cursor,'BLOCKED',pages,str(exc))
                 circuit_breaker.block(conn,source,str(exc))
             print(f'[CRITICO] {exc}',flush=True)
+            summary(store.code)
             return False
         except Exception as exc:
             message=str(exc) if isinstance(exc,(InvalidSource,TemporaryFailure)) else type(exc).__name__
@@ -116,5 +150,9 @@ def _run(engine, connector, source, stores, categories, cycle, budget, resume_on
             success=False
             if critical:
                 print('[CRITICO] Coleta interrompida',flush=True)
+                summary(store.code)
                 return False
+        remaining[store.code] -= 1
+        if remaining[store.code] == 0:
+            summary(store.code)
     return success

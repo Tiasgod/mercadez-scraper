@@ -15,12 +15,21 @@ on:
         description: 'Data YYYY-MM-DD. Vazio = hoje'
         required: false
         type: string
+      resume_only:
+        description: 'Retomar apenas tarefas registradas'
+        type: boolean
+        default: false
+      hop:
+        description: 'Contador interno da cadeia'
+        type: string
+        default: '0'
   schedule:
     - cron: '17 23 * * *'
     - cron: '17 5,11,17 * * *'
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
   group: mercadez-scraper
@@ -33,7 +42,10 @@ jobs:
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       SOURCE_MODE: web
-      PUBLICATION_APPROVED: 'false'
+      # Mesma politica provisoria da integracao manual; 'verified' exige prova explicita.
+      PUBLICATION_POLICY: ${{ vars.PUBLICATION_POLICY || 'session' }}
+      REQUEST_RESUME: ${{ inputs.resume_only }}
+      REQUEST_HOP: ${{ inputs.hop || '0' }}
       NAGUMO_MANIFEST: data/nagumo_config.json
       REQUEST_STORES: ${{ inputs.stores }}
       REQUEST_CATEGORIES: ${{ inputs.categories }}
@@ -42,7 +54,7 @@ jobs:
       PYTHONUNBUFFERED: '1'
     steps:
       - name: Reservar janela de finalizacao
-        run: echo "SCRAPER_DEADLINE_EPOCH=$(($(date +%s)+18900))" >> "$GITHUB_ENV"
+        run: echo "SCRAPER_DEADLINE_EPOCH=$(($(date +%s)+18600))" >> "$GITHUB_ENV"
       - name: Baixar repositorio
         uses: actions/checkout@v4
       - name: Configurar Python
@@ -68,32 +80,37 @@ jobs:
           set -eu
           if [[ -n "$REQUEST_CYCLE" ]]; then
             cycle="$REQUEST_CYCLE"
+            if [[ "$REQUEST_RESUME" == true ]]; then echo "RESUME_ONLY=true" >> "$GITHUB_ENV"; fi
           elif [[ "$EVENT_SCHEDULE" == '17 5,11,17 * * *' ]]; then
-            # Slots 02:17, 08:17, 14:17 BRT: o ultimo ciclo diario comecou ontem.
-            target="$(TZ=America/Sao_Paulo date -d yesterday +%F)"
+            # Retomada: considera hoje e ontem, inclusive execucoes manuais.
+            target="$(TZ=America/Sao_Paulo date +%F)"
             cycle="$(python main.py resume-cycle --mode web --cycle "$target")"
             echo "RESUME_ONLY=true" >> "$GITHUB_ENV"
           else
             cycle="$(TZ=America/Sao_Paulo date +%F)"
           fi
           if [[ -z "$cycle" ]]; then
-            echo "Nenhum ciclo elegivel para retomada"
-            exit 0
+            echo "Nenhum ciclo elegivel; somente sincronizacao e publicacao"
+            cycle="$(TZ=America/Sao_Paulo date +%F)"
+            echo "SKIP_COLLECTION=true" >> "$GITHUB_ENV"
           fi
           if [[ ! "$cycle" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
             echo "Ciclo invalido"
             exit 1
           fi
           echo "COLLECTION_CYCLE=$cycle" >> "$GITHUB_ENV"
-      - name: Instalar Chromium
+      - name: Registrar progresso inicial
         if: env.COLLECTION_CYCLE != ''
+        run: python main.py report --mode web --cycle "$COLLECTION_CYCLE" > /tmp/mercadez-before.json
+      - name: Instalar Chromium
+        if: env.COLLECTION_CYCLE != '' && env.SKIP_COLLECTION != 'true'
         run: python -m playwright install --with-deps chromium
       - name: Reaproveitar catalogo existente antes da coleta
         if: env.COLLECTION_CYCLE != ''
         continue-on-error: true
-        run: timeout --signal=TERM --kill-after=15s 8m python main.py sync --mode web --cycle "$COLLECTION_CYCLE"
+        run: timeout --signal=TERM --kill-after=15s 4m python main.py sync --mode web --cycle "$COLLECTION_CYCLE"
       - name: Executar scraper Nagumo
-        if: env.COLLECTION_CYCLE != ''
+        if: env.COLLECTION_CYCLE != '' && env.SKIP_COLLECTION != 'true'
         shell: bash
         run: |
           set -eu
@@ -123,7 +140,13 @@ jobs:
           exit "$rc"
       - name: Sincronizar catalogo auxiliar mesmo em coleta parcial
         if: always() && env.COLLECTION_CYCLE != ''
-        run: timeout --signal=TERM --kill-after=15s 8m python main.py sync --mode web --cycle "$COLLECTION_CYCLE"
+        run: timeout --signal=TERM --kill-after=15s 4m python main.py sync --mode web --cycle "$COLLECTION_CYCLE"
+      - name: Publicar no banco da API mesmo em coleta parcial
+        if: always() && env.COLLECTION_CYCLE != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=15s 12m python main.py publish --mode web --cycle "$COLLECTION_CYCLE" --policy "$PUBLICATION_POLICY" --apply | tee /tmp/mercadez-publication.json
       - name: Relatorio final
         if: always() && env.COLLECTION_CYCLE != ''
         shell: bash
@@ -137,4 +160,25 @@ jobs:
             echo '```json'
             cat /tmp/mercadez-report.json
             echo '```'
+            if [[ -f /tmp/mercadez-publication.json ]]; then
+              echo '### Publicacao no backend'
+              echo '```json'
+              cat /tmp/mercadez-publication.json
+              echo '```'
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Encadear retomada do mesmo ciclo
+        if: always() && !cancelled() && env.COLLECTION_CYCLE != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$REQUEST_HOP" =~ ^[0-3]$ ]] || exit 0
+          [[ "$REQUEST_HOP" != 3 ]] || exit 0
+          [[ -s /tmp/mercadez-before.json && -s /tmp/mercadez-report.json ]] || exit 0
+          if ! python -m core.chain /tmp/mercadez-before.json /tmp/mercadez-report.json; then exit 0; fi
+          gh workflow run daily-scraper.yml --ref "$GITHUB_REF_NAME" \
+            -f cycle="$COLLECTION_CYCLE" -f resume_only=true -f hop="$((REQUEST_HOP+1))" \
+            -f stores="$REQUEST_STORES" -f categories="$REQUEST_CATEGORIES"

@@ -36,7 +36,7 @@ def main():
 
     parser.add_argument(
         "command",
-        choices=["init", "run", "report", "unblock", "sync", "resume-cycle"]
+        choices=["init", "run", "report", "unblock", "sync", "resume-cycle", "publish"]
     )
 
     parser.add_argument(
@@ -63,6 +63,8 @@ def main():
         )
     )
 
+    parser.add_argument("--policy", choices=["verified", "session"], default="verified")
+    parser.add_argument("--apply", action="store_true")
     parser.add_argument("--resume-only", action="store_true")
     parser.add_argument("--stores", nargs="+")
     parser.add_argument("--categories", nargs="+")
@@ -119,6 +121,13 @@ def main():
             from core.continuation import find_cycle
             print(find_cycle(engine, source, args.cycle) or "")
             return 0
+
+        if args.command == "publish":
+            from database.auto_publish import publish
+            ensure_schema(engine)
+            result = publish(engine, args.policy, args.apply, args.stores)
+            print(json.dumps(result, indent=2))
+            return 1 if result["errors"] else 0
 
         if args.command == "sync":
             from database.catalog import sync_existing
@@ -177,6 +186,9 @@ def main():
                 args.categories
             )
 
+            ensure_schema(engine)
+            from core.category_discovery import restore
+            restore(engine, source, plan, categories, args.categories)
             connector = NagumoConnector(plan)
 
         else:

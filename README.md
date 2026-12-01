@@ -1,3 +1,7 @@
+# V5.2 — Atualizacao automatica
+
+Consulte [README_V52.md](README_V52.md) para instalacao, continuidade e politica de publicacao. O restante deste README documenta as versoes anteriores.
+
 # Mercadez Scraper V5.1
 
 Coleta incremental do catalogo Nagumo para PostgreSQL (Neon), com GitHub Actions, catalogo central por GTIN/SKU e precos por filial. A V5.1 preserva as tabelas auxiliares V4/V5 e acrescenta continuidade, controle de tempo, evidencia de filial, relatorios e reducao de escritas.

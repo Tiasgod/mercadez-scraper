@@ -33,3 +33,23 @@ def ensure_schema(engine):
     m.create_all(engine)
     # create_all does not add a new index to a previously existing table.
     sku_index.create(engine, checkfirst=True)
+
+# Session association is intentionally NOT independent store evidence.
+session_observations = Table('scraper_v52_session_observations', m,
+    Column('source', String(30), primary_key=True),
+    Column('store', String(30), primary_key=True),
+    Column('sku', String(200), primary_key=True),
+    Column('checked_at', DateTime(timezone=True), nullable=False))
+publication_log = Table('scraper_v52_publication', m,
+    Column('source', String(30), primary_key=True),
+    Column('store', String(30), primary_key=True),
+    Column('sku', String(200), primary_key=True),
+    Column('product_id', Integer, nullable=False),
+    Column('checked_at', DateTime(timezone=True), nullable=False),
+    Column('association', String(30), nullable=False))
+
+category_registry = Table('scraper_v52_categories', m,
+    Column('source', String(30), primary_key=True),
+    Column('store', String(30), primary_key=True),
+    Column('path', String(200), primary_key=True),
+    Column('category_id', String(200), nullable=False))

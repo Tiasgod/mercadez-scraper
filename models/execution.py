@@ -7,3 +7,6 @@ class Page:
     next_cursor: str | None
 
     store_evidence: str | None = None
+
+    session_associated: bool = False
+    discovered_categories: tuple[str, ...] = ()
