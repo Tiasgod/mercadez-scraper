@@ -1,0 +1,60 @@
+{
+  "source": "nagumo",
+  "stores": [
+    {
+      "store": "22",
+      "store_id": 1,
+      "expected_name": "Nagumo Poa",
+      "evidence": ""
+    },
+    {
+      "store": "45",
+      "store_id": 2,
+      "expected_name": "Nagumo Poa_Kemel",
+      "evidence": ""
+    },
+    {
+      "store": "27",
+      "store_id": 4,
+      "expected_name": "Nagumo Suzano",
+      "evidence": ""
+    },
+    {
+      "store": "23",
+      "store_id": 6,
+      "expected_name": "Nagumo_Suzano_Dona_Benta",
+      "evidence": ""
+    },
+    {
+      "store": "30",
+      "store_id": 3,
+      "expected_name": "Nagumo Itaqua",
+      "evidence": ""
+    },
+    {
+      "store": "39",
+      "store_id": 17,
+      "expected_name": "Nagumo_Itaqua_Vila_Zeferina",
+      "evidence": ""
+    },
+    {
+      "store": "52",
+      "store_id": 7,
+      "expected_name": "Nagumo_Mogi_Alto_Ipiranga",
+      "evidence": ""
+    },
+    {
+      "store": "41",
+      "store_id": 27,
+      "expected_name": "Nagumo_Guarulhos_Merc_Bonsucesso",
+      "evidence": ""
+    },
+    {
+      "store": "55",
+      "store_id": 37,
+      "expected_name": "Nagumo_Guarulhos_Bonsucesso",
+      "evidence": ""
+    }
+  ],
+  "products": []
+}

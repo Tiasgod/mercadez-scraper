@@ -1,0 +1,1 @@
+Esquema inicial em database/schema.py. `python main.py init` cria tabelas isoladas. Migração Alembic para o backend depende de inspeção do esquema atual; não executar ALTER nas tabelas existentes sem revisão.

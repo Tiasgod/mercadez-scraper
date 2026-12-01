@@ -1,0 +1,197 @@
+[
+  {
+    "code": "22",
+    "name": "Poa",
+    "observed": {
+      "storeName": "022-CALMON",
+      "city": "POA",
+      "district": "CALMON VIANA",
+      "address": "AVENIDA GETULIO VARGAS, CALMON VIANA, POA, SP",
+      "operation": true,
+      "active": false
+    },
+    "verified": false
+  },
+  {
+    "code": "45",
+    "name": "Poa Kemel",
+    "observed": {
+      "storeName": "045-POA 2",
+      "city": "POA",
+      "district": "JARDIM IVONETE",
+      "address": "RUA MARIA DO ROSARIO, JARDIM IVONETE, POA, SP",
+      "operation": true,
+      "active": false
+    },
+    "verified": false
+  },
+  {
+    "code": "27",
+    "name": "Suzano",
+    "observed": {
+      "storeName": "027-V.MAZZA",
+      "city": "SUZANO",
+      "district": "VILA URUPES",
+      "address": "AVENIDA BRASILIA, VILA URUPES, SUZANO, SP",
+      "operation": true,
+      "active": false
+    },
+    "verified": false
+  },
+  {
+    "code": "23",
+    "name": "Suzano Dona Benta",
+    "observed": {
+      "storeName": "023-D.BENTA",
+      "city": "SUZANO",
+      "district": "JARDIM DONA BENTA",
+      "address": "AVENIDA FRANCISCO MARENGO, JARDIM DONA BENTA, SUZANO, SP",
+      "operation": true,
+      "active": false
+    },
+    "verified": false
+  },
+  {
+    "code": "30",
+    "name": "Itaqua",
+    "observed": {
+      "storeName": "030-ITAQUA",
+      "city": "ITAQUAQUECETUBA",
+      "district": "JARDIM ODETE",
+      "address": "ESTRADA DE SAO BENTO, JARDIM ODETE, ITAQUAQUECETUBA, SP",
+      "operation": true,
+      "active": false
+    },
+    "verified": false
+  },
+  {
+    "code": "39",
+    "name": "Itaqua Vila Zeferina",
+    "observed": {
+      "storeName": "039-ITAQUA2",
+      "city": "ITAQUAQUECETUBA",
+      "district": "VILA ZEFERINA",
+      "address": "ESTRADA DE SANTA ISABEL, VILA ZEFERINA, ITAQUAQUECETUBA, SP",
+      "operation": true,
+      "active": false
+    },
+    "verified": false
+  },
+  {
+    "code": "52",
+    "name": "Mogi Alto Ipiranga",
+    "observed": {
+      "storeName": "052-MOGI3",
+      "city": "MOGI DAS CRUZES",
+      "district": "ALTO IPIRANGA",
+      "address": "AVENIDA HENRIQUE EROLES, ALTO IPIRANGA, MOGI DAS CRUZES, SP",
+      "operation": true,
+      "active": false
+    },
+    "verified": false
+  },
+  {
+    "code": "41",
+    "name": "Guarulhos Merc Bonsucesso",
+    "observed": {
+      "storeName": "041-MERC.BON",
+      "city": "GUARULHOS",
+      "district": "VILA NOVA BONSUCESSO",
+      "address": "ESTRADA ACACIO ANTONIO BATISTA, VILA NOVA BONSUCESSO, GUARULHOS, SP",
+      "operation": true,
+      "active": false
+    },
+    "verified": false
+  },
+  {
+    "code": "42",
+    "name": "Guarulhos Cumbica",
+    "observed": {
+      "storeName": "042-CUMBICA2",
+      "city": "GUARULHOS",
+      "district": "JARDIM CUMBICA",
+      "address": "CAMINHO DO CAMPO DO RINCAO, JARDIM CUMBICA, GUARULHOS, SP",
+      "operation": true,
+      "active": false
+    },
+    "verified": false
+  },
+  {
+    "code": "49",
+    "name": "Guarulhos Shopping Pimentas",
+    "observed": {
+      "storeName": "049-SHOP.PIM",
+      "city": "GUARULHOS",
+      "district": "PARQUE SÃO MIGUEL",
+      "address": "ESTR. PRES. JUCELINO KUBTSCHEK DE OLIVEIRA, PARQUE SÃO MIGUEL, GUARULHOS, SP",
+      "operation": true,
+      "active": false
+    },
+    "verified": false
+  },
+  {
+    "code": "51",
+    "name": "Guarulhos Continental",
+    "observed": {
+      "storeName": "051-PQ CONTI",
+      "city": "GUARULHOS",
+      "district": "PARQUE CONTINENTAL I",
+      "address": "AVENIDA JOAO PALMA ALEMAN, PARQUE CONTINENTAL I, GUARULHOS, SP",
+      "operation": true,
+      "active": false
+    },
+    "verified": false
+  },
+  {
+    "code": "55",
+    "name": "Guarulhos Bonsucesso",
+    "observed": {
+      "storeName": "055-BONSUCES",
+      "city": "GUARULHOS",
+      "district": "VILA NOVA BONSUCESSO",
+      "address": "RUA TAMOTSU IWASSE, VILA NOVA BONSUCESSO, GUARULHOS, SP",
+      "operation": true,
+      "active": false
+    },
+    "verified": false
+  },
+  {
+    "code": "56",
+    "name": "Guarulhos Elenco",
+    "observed": {
+      "storeName": "056-ELENCO",
+      "city": "GUARULHOS",
+      "district": "JD DONA MERI",
+      "address": "ESTRADA DO ELENCO, JD DONA MERI, GUARULHOS, SP",
+      "operation": true,
+      "active": false
+    },
+    "verified": false
+  },
+  {
+    "code": "57",
+    "name": "Guarulhos Anel Viario",
+    "observed": {
+      "storeName": "057-ANELVIAR",
+      "city": "GUARULHOS",
+      "district": "VILA LEONOR",
+      "address": "AV PRES HUMBERTO DE A. CASTELO BRAN, VILA LEONOR, GUARULHOS, SP",
+      "operation": true,
+      "active": false
+    },
+    "verified": false
+  },
+  {
+    "code": "61",
+    "name": "Guarulhos Alvorada",
+    "observed": {
+      "storeName": "061-ALVORADA",
+      "city": "GUARULHOS",
+      "district": "CIDADE PARQUE ALVORADA",
+      "address": "AV. SANTANA DO MUNDAU, CIDADE PARQUE ALVORADA, GUARULHOS, SP",
+      "operation": true,
+      "active": false
+    },
+    "verified": false
+  }
+]

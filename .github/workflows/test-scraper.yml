@@ -1,0 +1,46 @@
+name: Mercadez - Testar Scraper V4.2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-scraper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      DATABASE_URL: sqlite:///mercadez_teste.db
+      SOURCE_MODE: demo
+      SOURCE_APPROVED: 'false'
+      PUBLICATION_APPROVED: 'false'
+
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Executar testes automatizados
+        run: python -m pytest -q
+
+      - name: Inicializar banco de teste
+        run: python main.py init --mode demo
+
+      - name: Executar scraper
+        run: python main.py run --mode demo
+
+      - name: Testar checkpoints
+        run: python main.py run --mode demo
+
+      - name: Exibir relatorio final
+        if: always()
+        run: python main.py report --mode demo
